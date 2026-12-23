@@ -2,7 +2,7 @@
 
     python -m kabiye_tts.preparer --phrases data_templates/phrases.csv --audio brut/v1 --sortie data
 """
-import argparse, csv, hashlib, json, pathlib, shutil
+import argparse, csv, hashlib, json, pathlib, shutil, unicodedata
 from math import gcd
 
 import numpy as np
@@ -38,7 +38,9 @@ def couper_silences(y, seuil_db=-35, marge=0.1):
 
 def partition(texte, part_test=15):
     """Stable : une même phrase reste toujours du même côté, même si le corpus grandit."""
-    h = int(hashlib.sha1(texte.lower().encode("utf-8")).hexdigest(), 16)
+    # La ponctuation et la casse ne doivent pas séparer deux copies d'une même phrase.
+    cle = "".join(c for c in texte.lower() if not unicodedata.category(c).startswith("P"))
+    h = int(hashlib.sha1(" ".join(cle.split()).encode("utf-8")).hexdigest(), 16)
     return "test" if h % 100 < part_test else "train"
 
 def preparer(phrases, audio, sortie):
@@ -49,8 +51,12 @@ def preparer(phrases, audio, sortie):
         rangees = list(csv.DictReader(fh))
     for part in lignes:  # évite de garder d'anciens fichiers
         shutil.rmtree(sortie / part, ignore_errors=True)
+    vus = set()
     for r in rangees:
         ident, texte = r["id"], normaliser(r.get("texte_kbp", ""))
+        if ident in vus:
+            rejets.append((ident, "identifiant en double")); continue
+        vus.add(ident)
         src = audio / f"{ident}.wav"
         if not texte:
             rejets.append((ident, "texte kabiyè vide")); continue
