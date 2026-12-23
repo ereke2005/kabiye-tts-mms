@@ -1,0 +1,9 @@
+__pycache__/
+brut/
+data/
+resultats/
+ecoute/
+modele_kbp/
+mms-kbp-train/
+finetune-hf-vits/
+*.zip

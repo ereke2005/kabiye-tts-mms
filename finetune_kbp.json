@@ -1,0 +1,21 @@
+{
+  "project_name": "kabiye_tts_mms",
+  "model_name_or_path": "/content/mms-kbp-train",
+  "dataset_name": "/content/project/data",
+  "audio_column_name": "audio",
+  "text_column_name": "text",
+  "train_split_name": "train",
+  "eval_split_name": "test",
+  "output_dir": "/content/modele_kbp",
+  "overwrite_output_dir": true,
+  "do_train": true,
+  "do_eval": true,
+  "num_train_epochs": 200,
+  "per_device_train_batch_size": 16,
+  "per_device_eval_batch_size": 16,
+  "learning_rate": 2e-05,
+  "adam_beta1": 0.8,
+  "adam_beta2": 0.99,
+  "fp16": true,
+  "seed": 42
+}
